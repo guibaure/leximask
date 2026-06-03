@@ -560,10 +560,11 @@ For higher-trust enterprise adoption, add:
 - repository-specific quality strategy document.
 - recovery runbook;
 - metadata-sensitivity guide.
+- Ruff lint and format checks;
+- mypy static typing gate.
 
 ### Phase 2: next dedicated branches
 
-- lint and type-check branch;
 - dependency and secret scanning branch;
 - container scanning and SBOM branch;
 - benchmark harness and scale-baseline branch;

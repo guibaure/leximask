@@ -9,7 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from leximask.application.planner import PlanResult
-from leximask.domain.path_mapping import build_directory_mapping, rewrite_directory_path, rewrite_file_relative_path
+from leximask.domain.path_mapping import (
+    build_directory_mapping,
+    rewrite_directory_path,
+    rewrite_file_relative_path,
+)
 from leximask.errors import MetadataError, ValidationError
 from leximask.infrastructure.digests import sha256_text
 from leximask.infrastructure.filesystem import (
@@ -26,11 +30,11 @@ from leximask.infrastructure.repository_paths import (
     serialise_repository_relative_path,
 )
 from leximask.infrastructure.sidecar import (
+    load_json_file,
     sidecar_path,
     sidecar_root,
     state_path,
     write_json_file,
-    load_json_file,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -234,19 +238,13 @@ def _materialise_restored_tree(
             )
         sidecar = load_json_file(sidecar_path(sidecars_base, transformed_relative_path))
         if sidecar.get("format") != "leximask/sidecar/v1":
-            raise MetadataError(
-                f"Unsupported sidecar format for {transformed_relative_path}"
-            )
+            raise MetadataError(f"Unsupported sidecar format for {transformed_relative_path}")
         if str(sidecar.get("transformed_digest")) != transformed_digest:
-            raise MetadataError(
-                f"Sidecar digest mismatch for {transformed_relative_path}"
-            )
+            raise MetadataError(f"Sidecar digest mismatch for {transformed_relative_path}")
         restored_text = _restore_text(transformed_text, sidecar)
         restored_digest = sha256_text(restored_text)
         if restored_digest != str(file_entry["source_digest"]):
-            raise MetadataError(
-                f"Restored file integrity check failed: {original_relative_path}"
-            )
+            raise MetadataError(f"Restored file integrity check failed: {original_relative_path}")
         write_text_file(staging_root / original_relative_path, restored_text)
 
 
@@ -273,26 +271,23 @@ def _validate_apply_inputs(root_directory: Path, plan: PlanResult) -> IgnoreRule
         )
     ignore_rules = load_ignore_rules(root_directory)
     if ignore_rules.digest != plan.ignore_file_digest:
-        raise ValidationError(
-            f"Ignore rules changed after planning: {IGNORE_FILE_NAME}"
-        )
+        raise ValidationError(f"Ignore rules changed after planning: {IGNORE_FILE_NAME}")
     for planned_file in plan.files:
         source_path = root_directory / planned_file.source_relative_path
         if not source_path.is_file():
-            raise ValidationError(f"Planned source file is missing: {planned_file.source_relative_path}")
+            raise ValidationError(
+                f"Planned source file is missing: {planned_file.source_relative_path}"
+            )
         source_text = source_path.read_text(encoding="utf-8")
         current_digest = sha256_text(source_text)
         if current_digest != planned_file.source_digest:
             raise ValidationError(
-                "Source file changed after planning: "
-                f"{planned_file.source_relative_path}"
+                f"Source file changed after planning: {planned_file.source_relative_path}"
             )
     return ignore_rules
 
 
-def _validate_reverse_inputs(
-    root_directory: Path, manifest: dict[str, Any]
-) -> IgnoreRules:
+def _validate_reverse_inputs(root_directory: Path, manifest: dict[str, Any]) -> IgnoreRules:
     ignore_rules = load_ignore_rules(root_directory)
     if ignore_rules.digest != manifest.get("ignore_file_digest"):
         raise MetadataError(f"Ignore rules changed after apply: {IGNORE_FILE_NAME}")
@@ -349,15 +344,9 @@ def _build_directory_mapping_from_manifest(
 ) -> dict[Path, Path]:
     mapping: dict[Path, Path] = {}
     for entry in manifest.get("directories", []):
-        source_path = deserialise_repository_relative_path(
-            entry["original_relative_path"]
-        )
-        target_path = deserialise_repository_relative_path(
-            entry["transformed_relative_path"]
-        )
-        mapping[source_path if forward else target_path] = (
-            target_path if forward else source_path
-        )
+        source_path = deserialise_repository_relative_path(entry["original_relative_path"])
+        target_path = deserialise_repository_relative_path(entry["transformed_relative_path"])
+        mapping[source_path if forward else target_path] = target_path if forward else source_path
     return mapping
 
 

@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from leximask.errors import MetadataError
-
 
 STATE_DIRECTORY_NAME = ".leximask"
 PLAN_FILE_NAME = "plan.json"
@@ -39,7 +38,10 @@ def sidecar_root(root_directory: Path) -> Path:
 def load_json_file(path: Path) -> dict[str, Any]:
     if not path.is_file():
         raise MetadataError(f"Metadata file does not exist: {path}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise MetadataError(f"Metadata file does not contain a JSON object: {path}")
+    return cast(dict[str, Any], payload)
 
 
 def write_json_file(path: Path, payload: dict[str, Any]) -> None:

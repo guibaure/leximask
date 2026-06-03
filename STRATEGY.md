@@ -87,13 +87,14 @@ Completed core work:
 - quality strategy documentation;
 - project strategy memo;
 - recovery runbook;
-- metadata-sensitivity guide.
+- metadata-sensitivity guide;
+- Ruff lint and format checks;
+- mypy static typing gate.
 
 ## 6. Active workstreams
 
 Active hardening workstreams:
 
-- static gates with Ruff and mypy;
 - security scanning for dependencies, secrets, Python SAST, containers, and SBOM;
 - performance baseline documentation and benchmark tooling;
 - final cross-document and CI consistency pass.
@@ -105,7 +106,6 @@ when its work lands.
 
 Remaining maturity gaps:
 
-- static linting and typing gates;
 - dependency audit;
 - secret scanning;
 - Python SAST;
@@ -233,3 +233,4 @@ New gates must complement existing behavioural tests rather than replace them.
 | --- | --- | --- |
 | 2026-06-03 | `chore/strategy/project/governance-memo` | Added the root strategy memo with project intent, trajectory, current state, risks, hardening gaps, and next workstreams. |
 | 2026-06-03 | `docs/operations/recovery/metadata-sensitivity` | Added operator recovery and metadata-sensitivity guidance, README links, PR review checks, and quality-strategy references. |
+| 2026-06-03 | `chore/quality/static-gates/ruff-mypy` | Added Ruff and mypy as local and CI static quality gates. |

@@ -8,9 +8,7 @@ from leximask.domain.path_mapping import rewrite_directory_path, rewrite_file_re
 
 class PathMappingTests(unittest.TestCase):
     def test_rewrite_directory_path_preserves_windows_path_flavour(self) -> None:
-        directory_mapping = {
-            PureWindowsPath("src\\alpha"): PureWindowsPath("src\\omega")
-        }
+        directory_mapping = {PureWindowsPath("src\\alpha"): PureWindowsPath("src\\omega")}
 
         rewritten = rewrite_directory_path(
             PureWindowsPath("src\\alpha\\nested"),
@@ -20,9 +18,7 @@ class PathMappingTests(unittest.TestCase):
         self.assertEqual(rewritten, PureWindowsPath("src\\omega\\nested"))
 
     def test_rewrite_file_relative_path_preserves_windows_path_flavour(self) -> None:
-        directory_mapping = {
-            PureWindowsPath("src\\alpha"): PureWindowsPath("src\\omega")
-        }
+        directory_mapping = {PureWindowsPath("src\\alpha"): PureWindowsPath("src\\omega")}
 
         rewritten = rewrite_file_relative_path(
             PureWindowsPath("src\\alpha\\token.txt"),

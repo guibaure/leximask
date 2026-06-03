@@ -21,17 +21,17 @@ def load_mapping_rules(mapping_path: Path) -> tuple[MappingRule, ...]:
             if not row:
                 continue
             if len(row) != 2:
-                raise ValidationError(
-                    f"Mapping row {row_number} must contain exactly two columns"
-                )
+                raise ValidationError(f"Mapping row {row_number} must contain exactly two columns")
             source = row[0].strip()
             replacement = row[1].strip()
-            if row_number == 1 and source.casefold() == "source" and replacement.casefold() == "replacement":
+            if (
+                row_number == 1
+                and source.casefold() == "source"
+                and replacement.casefold() == "replacement"
+            ):
                 continue
             if not source or not replacement:
-                raise ValidationError(
-                    f"Mapping row {row_number} must not contain empty values"
-                )
+                raise ValidationError(f"Mapping row {row_number} must not contain empty values")
             rules.append(MappingRule(source=source, replacement=replacement))
 
     if not rules:
@@ -53,9 +53,7 @@ def _validate_mapping_rules(rules: tuple[MappingRule, ...]) -> None:
     replacement_source_overlap = set(normalised_sources) & set(normalised_replacements)
     if replacement_source_overlap:
         overlap = ", ".join(sorted(replacement_source_overlap))
-        raise ValidationError(
-            f"Replacement terms must not also be source terms: {overlap}"
-        )
+        raise ValidationError(f"Replacement terms must not also be source terms: {overlap}")
 
     for outer in rules:
         outer_normalised = outer.replacement.casefold()

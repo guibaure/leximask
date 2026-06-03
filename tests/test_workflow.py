@@ -22,9 +22,13 @@ class WorkflowIntegrationTests(unittest.TestCase):
             )
             (root / "README.md").write_text("Alpha token\n", encoding="utf-8")
             mapping_path = Path(temporary_directory) / "mapping.csv"
-            mapping_path.write_text("source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8")
+            mapping_path.write_text(
+                "source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8"
+            )
 
-            plan_result = self._run_cli("plan", "--input", str(root), "--mapping", str(mapping_path))
+            plan_result = self._run_cli(
+                "plan", "--input", str(root), "--mapping", str(mapping_path)
+            )
             plan_data = json.loads((root / ".leximask" / "plan.json").read_text(encoding="utf-8"))
             plan_report = (root / ".leximask" / "plan.txt").read_text(encoding="utf-8")
             self.assertEqual(plan_data["format"], "leximask/plan/v1")
@@ -45,7 +49,9 @@ class WorkflowIntegrationTests(unittest.TestCase):
             )
             self.assertTrue((root / ".leximask" / "state.json").is_file())
             self.assertTrue(
-                (root / ".leximask" / "sidecars" / "src" / "omega" / "omega.py.leximask.json").is_file()
+                (
+                    root / ".leximask" / "sidecars" / "src" / "omega" / "omega.py.leximask.json"
+                ).is_file()
             )
 
             self._run_cli("reverse", "--input", str(root))
@@ -82,7 +88,9 @@ class WorkflowIntegrationTests(unittest.TestCase):
             root.mkdir()
             (root / ".codex").write_text("ignore me\n", encoding="utf-8")
             (root / ".git").mkdir()
-            (root / ".git" / "config").write_text("[core]\nrepositoryformatversion = 0\n", encoding="utf-8")
+            (root / ".git" / "config").write_text(
+                "[core]\nrepositoryformatversion = 0\n", encoding="utf-8"
+            )
             (root / ".gitignore").write_text("alpha\n", encoding="utf-8")
             (root / ".dockerignore").write_text("alpha\n", encoding="utf-8")
             (root / "Dockerfile").write_text("FROM alpha\n", encoding="utf-8")
@@ -110,8 +118,7 @@ class WorkflowIntegrationTests(unittest.TestCase):
             root = Path(temporary_directory) / "repo"
             root.mkdir()
             (root / ".leximaskignore").write_text(
-                "alpha/runtime/jobs.sqlite3\n"
-                "alpha/runtime/archive/\n",
+                "alpha/runtime/jobs.sqlite3\nalpha/runtime/archive/\n",
                 encoding="utf-8",
             )
             (root / "alpha").mkdir()
@@ -121,7 +128,9 @@ class WorkflowIntegrationTests(unittest.TestCase):
             (root / "alpha" / "runtime" / "archive").mkdir()
             (root / "alpha" / "runtime" / "archive" / "sample-fr.mp3").write_bytes(b"\x00\x01")
             mapping_path = Path(temporary_directory) / "mapping.csv"
-            mapping_path.write_text("source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8")
+            mapping_path.write_text(
+                "source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8"
+            )
 
             self._run_cli("plan", "--input", str(root), "--mapping", str(mapping_path))
             self._run_cli("apply", "--input", str(root))
@@ -150,7 +159,9 @@ class WorkflowIntegrationTests(unittest.TestCase):
             (root / "alpha" / "runtime").mkdir()
             (root / "alpha" / "runtime" / "sample.mp3").write_bytes(b"\x00\x01")
             mapping_path = Path(temporary_directory) / "mapping.csv"
-            mapping_path.write_text("source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8")
+            mapping_path.write_text(
+                "source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8"
+            )
 
             self._run_cli("plan", "--input", str(root), "--mapping", str(mapping_path))
             self._run_cli("apply", "--input", str(root))
@@ -167,7 +178,9 @@ class WorkflowIntegrationTests(unittest.TestCase):
             self.assertTrue((root / "alpha" / "runtime" / "sample.mp3").is_file())
             self.assertFalse((root / "omega").exists())
 
-    def test_passthrough_ignored_directories_follow_directory_renames_and_reverse_restores_them(self) -> None:
+    def test_passthrough_ignored_directories_follow_directory_renames_and_reverse_restores_them(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory) / "repo"
             root.mkdir()
@@ -176,7 +189,9 @@ class WorkflowIntegrationTests(unittest.TestCase):
             (root / "alpha" / ".codex").mkdir()
             (root / "alpha" / ".codex" / "state.json").write_text("control\n", encoding="utf-8")
             mapping_path = Path(temporary_directory) / "mapping.csv"
-            mapping_path.write_text("source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8")
+            mapping_path.write_text(
+                "source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8"
+            )
 
             self._run_cli("plan", "--input", str(root), "--mapping", str(mapping_path))
             self._run_cli("apply", "--input", str(root))
@@ -303,7 +318,9 @@ class WorkflowIntegrationTests(unittest.TestCase):
             root.mkdir()
             (root / "alpha.txt").write_text("alpha token\n", encoding="utf-8")
             mapping_path = Path(temporary_directory) / "mapping.csv"
-            mapping_path.write_text("source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8")
+            mapping_path.write_text(
+                "source,replacement\nalpha,omega\ntoken,mask\n", encoding="utf-8"
+            )
 
             self._run_cli("plan", "--input", str(root), "--mapping", str(mapping_path))
             self._run_cli("apply", "--input", str(root))

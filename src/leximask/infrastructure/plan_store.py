@@ -13,7 +13,6 @@ from leximask.infrastructure.repository_paths import (
     serialise_repository_relative_path,
 )
 
-
 PLAN_FORMAT = "leximask/plan/v1"
 
 

@@ -13,13 +13,13 @@ from leximask.application.reporting import render_plan_report
 from leximask.domain.mapping import load_mapping_rules
 from leximask.errors import LexiMaskError
 from leximask.infrastructure.filesystem import validate_root_directory
+from leximask.infrastructure.plan_store import deserialise_plan, serialise_plan
 from leximask.infrastructure.sidecar import (
     load_json_file,
     plan_path,
     plan_report_path,
     write_json_file,
 )
-from leximask.infrastructure.plan_store import deserialise_plan, serialise_plan
 from leximask.logging_utils import configure_logging
 
 LOGGER = logging.getLogger("leximask.cli")

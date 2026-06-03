@@ -8,8 +8,13 @@ from pathlib import Path
 
 from leximask.domain.matcher import rewrite_text
 from leximask.domain.models import MappingRule, PlannedDirectory, PlannedFile
-from leximask.domain.path_mapping import build_directory_mapping, rewrite_directory_path, rewrite_file_relative_path
+from leximask.domain.path_mapping import (
+    build_directory_mapping,
+    rewrite_directory_path,
+    rewrite_file_relative_path,
+)
 from leximask.errors import ConflictError
+from leximask.infrastructure.digests import sha256_text
 from leximask.infrastructure.filesystem import (
     DiscoveredFile,
     discover_passthrough_directories,
@@ -17,7 +22,6 @@ from leximask.infrastructure.filesystem import (
     discover_supported_directories,
     discover_supported_files,
 )
-from leximask.infrastructure.digests import sha256_text
 from leximask.infrastructure.ignore_rules import load_ignore_rules
 
 LOGGER = logging.getLogger(__name__)
@@ -32,7 +36,9 @@ class PlanResult:
     directories: tuple[PlannedDirectory, ...]
 
 
-def build_plan(root_directory: Path, mapping_path: Path, rules: tuple[MappingRule, ...]) -> PlanResult:
+def build_plan(
+    root_directory: Path, mapping_path: Path, rules: tuple[MappingRule, ...]
+) -> PlanResult:
     LOGGER.info("Building plan for %s using mapping %s", root_directory, mapping_path)
     ignore_rules = load_ignore_rules(root_directory)
     excluded_relative_paths = _build_excluded_relative_paths(root_directory, mapping_path)
@@ -70,9 +76,7 @@ def build_plan(root_directory: Path, mapping_path: Path, rules: tuple[MappingRul
     )
 
 
-def _build_excluded_relative_paths(
-    root_directory: Path, mapping_path: Path
-) -> tuple[Path, ...]:
+def _build_excluded_relative_paths(root_directory: Path, mapping_path: Path) -> tuple[Path, ...]:
     try:
         return (mapping_path.resolve().relative_to(root_directory.resolve()),)
     except ValueError:
@@ -207,7 +211,8 @@ def _validate_path_collisions(
         if passthrough_directory_source is not None:
             raise ConflictError(
                 "Target file path collides with passthrough directory: "
-                f"{source_file_path} -> {target_file_path}, passthrough {passthrough_directory_source}"
+                f"{source_file_path} -> {target_file_path}, "
+                f"passthrough {passthrough_directory_source}"
             )
 
     for target_directory_path, source_directory_path in directory_targets.items():
@@ -215,13 +220,17 @@ def _validate_path_collisions(
         if passthrough_file_source is not None:
             raise ConflictError(
                 "Target directory path collides with passthrough file: "
-                f"{source_directory_path} -> {target_directory_path}, passthrough {passthrough_file_source}"
+                f"{source_directory_path} -> {target_directory_path}, "
+                f"passthrough {passthrough_file_source}"
             )
-        passthrough_directory_source = passthrough_directory_targets_by_target.get(target_directory_path)
+        passthrough_directory_source = passthrough_directory_targets_by_target.get(
+            target_directory_path
+        )
         if passthrough_directory_source is not None:
             raise ConflictError(
                 "Target directory path collides with passthrough directory: "
-                f"{source_directory_path} -> {target_directory_path}, passthrough {passthrough_directory_source}"
+                f"{source_directory_path} -> {target_directory_path}, "
+                f"passthrough {passthrough_directory_source}"
             )
 
 
@@ -230,8 +239,7 @@ def _collect_passthrough_file_targets(
     directory_mapping: dict[Path, Path],
 ) -> list[tuple[Path, Path]]:
     return [
-        (rewrite_file_relative_path(path, directory_mapping), path)
-        for path in passthrough_files
+        (rewrite_file_relative_path(path, directory_mapping), path) for path in passthrough_files
     ]
 
 
@@ -240,8 +248,7 @@ def _collect_passthrough_directory_targets(
     directory_mapping: dict[Path, Path],
 ) -> list[tuple[Path, Path]]:
     return [
-        (rewrite_directory_path(path, directory_mapping), path)
-        for path in passthrough_directories
+        (rewrite_directory_path(path, directory_mapping), path) for path in passthrough_directories
     ]
 
 
@@ -250,7 +257,5 @@ def _validate_unique_targets(targets: list[tuple[Path, Path]], message: str) -> 
     for target_path, source_path in targets:
         existing_source = seen.get(target_path)
         if existing_source is not None and existing_source != source_path:
-            raise ConflictError(
-                f"{message}: {existing_source} and {source_path} -> {target_path}"
-            )
+            raise ConflictError(f"{message}: {existing_source} and {source_path} -> {target_path}")
         seen[target_path] = source_path

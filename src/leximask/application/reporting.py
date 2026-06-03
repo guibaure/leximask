@@ -42,9 +42,7 @@ def render_plan_report(plan_payload: dict[str, Any]) -> str:
 
     if renamed_directories:
         for entry in renamed_directories:
-            lines.append(
-                f"- {entry['source_relative_path']} -> {entry['target_relative_path']}"
-            )
+            lines.append(f"- {entry['source_relative_path']} -> {entry['target_relative_path']}")
     else:
         lines.append("- none")
 
@@ -54,9 +52,7 @@ def render_plan_report(plan_payload: dict[str, Any]) -> str:
             source_path = entry["source_relative_path"]
             target_path = entry["target_relative_path"]
             match_count = len(entry["matches"])
-            lines.append(
-                f"- {source_path} -> {target_path} [matches={match_count}]"
-            )
+            lines.append(f"- {source_path} -> {target_path} [matches={match_count}]")
     else:
         lines.append("- none")
 

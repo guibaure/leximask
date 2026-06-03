@@ -3,9 +3,8 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path, PureWindowsPath
+from typing import Any, cast
 from unittest.mock import patch
-
-from tests import _path_setup  # noqa: F401
 
 from leximask.application.executor import (
     _create_planned_directories,
@@ -33,8 +32,15 @@ from leximask.infrastructure.repository_paths import (
     deserialise_repository_relative_path,
     serialise_repository_relative_path,
 )
-from leximask.infrastructure.sidecar import load_json_file, sidecar_path, sidecar_root, state_path, write_json_file
+from leximask.infrastructure.sidecar import (
+    load_json_file,
+    sidecar_path,
+    sidecar_root,
+    state_path,
+    write_json_file,
+)
 from leximask.logging_utils import configure_logging
+from tests import _path_setup  # noqa: F401
 
 
 class EdgeCaseTests(unittest.TestCase):
@@ -62,11 +68,15 @@ class EdgeCaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValidationError, "empty values"):
                 load_mapping_rules(mapping_path)
 
-            mapping_path.write_text("source,replacement\nalpha,omega\nALPHA,sigma\n", encoding="utf-8")
+            mapping_path.write_text(
+                "source,replacement\nalpha,omega\nALPHA,sigma\n", encoding="utf-8"
+            )
             with self.assertRaisesRegex(ValidationError, "sources must be unique"):
                 load_mapping_rules(mapping_path)
 
-            mapping_path.write_text("source,replacement\nalpha,omega\nbeta,omega-project\n", encoding="utf-8")
+            mapping_path.write_text(
+                "source,replacement\nalpha,omega\nbeta,omega-project\n", encoding="utf-8"
+            )
             with self.assertRaisesRegex(ValidationError, "must not contain"):
                 load_mapping_rules(mapping_path)
 
@@ -111,7 +121,9 @@ class EdgeCaseTests(unittest.TestCase):
             preserved_target = Path(temporary_directory) / "preserved-target"
             preserved_source.mkdir()
             preserved_target.mkdir()
-            (preserved_source / ".git").write_text("file-shaped preserved entry\n", encoding="utf-8")
+            (preserved_source / ".git").write_text(
+                "file-shaped preserved entry\n", encoding="utf-8"
+            )
             copy_preserved_entries(preserved_source, preserved_target)
             self.assertEqual(
                 (preserved_target / ".git").read_text(encoding="utf-8"),
@@ -172,9 +184,11 @@ class EdgeCaseTests(unittest.TestCase):
                     raise OSError("forced rename failure")
                 return original_rename(path, target_path)
 
-            with patch.object(Path, "rename", failing_rename):
-                with self.assertRaisesRegex(OSError, "forced rename failure"):
-                    replace_directory_atomically(target, prepared, "apply")
+            with (
+                patch.object(Path, "rename", failing_rename),
+                self.assertRaisesRegex(OSError, "forced rename failure"),
+            ):
+                replace_directory_atomically(target, prepared, "apply")
 
             self.assertEqual((target / "old.txt").read_text(encoding="utf-8"), "old\n")
 
@@ -192,9 +206,11 @@ class EdgeCaseTests(unittest.TestCase):
                     raise OSError("forced first rename failure")
                 return original_rename(path, target_path)
 
-            with patch.object(Path, "rename", failing_first_rename):
-                with self.assertRaisesRegex(OSError, "forced first rename failure"):
-                    replace_directory_atomically(target, prepared, "apply")
+            with (
+                patch.object(Path, "rename", failing_first_rename),
+                self.assertRaisesRegex(OSError, "forced first rename failure"),
+            ):
+                replace_directory_atomically(target, prepared, "apply")
 
             self.assertEqual((target / "old.txt").read_text(encoding="utf-8"), "old\n")
 
@@ -214,9 +230,11 @@ class EdgeCaseTests(unittest.TestCase):
                     raise OSError("forced partial target failure")
                 return original_rename(path, target_path)
 
-            with patch.object(Path, "rename", create_partial_target_then_fail):
-                with self.assertRaisesRegex(OSError, "forced partial target failure"):
-                    replace_directory_atomically(target, prepared, "apply")
+            with (
+                patch.object(Path, "rename", create_partial_target_then_fail),
+                self.assertRaisesRegex(OSError, "forced partial target failure"),
+            ):
+                replace_directory_atomically(target, prepared, "apply")
 
             self.assertEqual((target / "old.txt").read_text(encoding="utf-8"), "old\n")
 
@@ -243,12 +261,14 @@ class EdgeCaseTests(unittest.TestCase):
             (root / "alpha.txt").write_text("alpha\n", encoding="utf-8")
             plan = _single_file_plan(root)
 
-            with patch(
-                "leximask.application.executor._materialise_transformed_tree",
-                side_effect=RuntimeError("forced apply failure"),
+            with (
+                patch(
+                    "leximask.application.executor._materialise_transformed_tree",
+                    side_effect=RuntimeError("forced apply failure"),
+                ),
+                self.assertRaisesRegex(RuntimeError, "forced apply failure"),
             ):
-                with self.assertRaisesRegex(RuntimeError, "forced apply failure"):
-                    apply_plan(plan)
+                apply_plan(plan)
 
             self.assertFalse(list(Path(temporary_directory).glob(".leximask-apply-*")))
 
@@ -256,12 +276,14 @@ class EdgeCaseTests(unittest.TestCase):
                 staging_root.parent.rmdir()
                 raise RuntimeError("forced apply failure without staging")
 
-            with patch(
-                "leximask.application.executor._materialise_transformed_tree",
-                side_effect=remove_apply_staging_then_fail,
+            with (
+                patch(
+                    "leximask.application.executor._materialise_transformed_tree",
+                    side_effect=remove_apply_staging_then_fail,
+                ),
+                self.assertRaisesRegex(RuntimeError, "without staging"),
             ):
-                with self.assertRaisesRegex(RuntimeError, "without staging"):
-                    apply_plan(plan)
+                apply_plan(plan)
 
             write_json_file(
                 state_path(root),
@@ -273,12 +295,14 @@ class EdgeCaseTests(unittest.TestCase):
                     "files": [],
                 },
             )
-            with patch(
-                "leximask.application.executor._materialise_restored_tree",
-                side_effect=RuntimeError("forced reverse failure"),
+            with (
+                patch(
+                    "leximask.application.executor._materialise_restored_tree",
+                    side_effect=RuntimeError("forced reverse failure"),
+                ),
+                self.assertRaisesRegex(RuntimeError, "forced reverse failure"),
             ):
-                with self.assertRaisesRegex(RuntimeError, "forced reverse failure"):
-                    reverse_root(root)
+                reverse_root(root)
 
             self.assertFalse(list(Path(temporary_directory).glob(".leximask-reverse-*")))
 
@@ -290,12 +314,14 @@ class EdgeCaseTests(unittest.TestCase):
                 staging_root.parent.rmdir()
                 raise RuntimeError("forced reverse failure without staging")
 
-            with patch(
-                "leximask.application.executor._materialise_restored_tree",
-                side_effect=remove_reverse_staging_then_fail,
+            with (
+                patch(
+                    "leximask.application.executor._materialise_restored_tree",
+                    side_effect=remove_reverse_staging_then_fail,
+                ),
+                self.assertRaisesRegex(RuntimeError, "without staging"),
             ):
-                with self.assertRaisesRegex(RuntimeError, "without staging"):
-                    reverse_root(root)
+                reverse_root(root)
 
     def test_reverse_rejects_invalid_state_and_sidecar_inconsistencies(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -395,6 +421,11 @@ class EdgeCaseTests(unittest.TestCase):
             with self.assertRaisesRegex(MetadataError, "does not exist"):
                 load_json_file(missing_mapping)
 
+            non_object_mapping = root / "non-object.json"
+            non_object_mapping.write_text("[]\n", encoding="utf-8")
+            with self.assertRaisesRegex(MetadataError, "JSON object"):
+                load_json_file(non_object_mapping)
+
             with self.assertRaisesRegex(ValidationError, "Unsupported plan"):
                 deserialise_plan({"format": "bad"})
 
@@ -418,14 +449,15 @@ class EdgeCaseTests(unittest.TestCase):
                 files=(),
                 directories=(
                     PlannedDirectory(
-                        PureWindowsPath("alpha/empty"),
-                        PureWindowsPath("omega/empty"),
+                        Path("alpha/empty"),
+                        Path("omega/empty"),
                     ),
                 ),
             )
         )
+        directories_payload = cast(list[dict[str, str]], payload["directories"])
         self.assertEqual(
-            payload["directories"][0]["source_relative_path"],
+            directories_payload[0]["source_relative_path"],
             "alpha/empty",
         )
 
@@ -448,19 +480,33 @@ class EdgeCaseTests(unittest.TestCase):
             _validate_path_collisions((), (dir_a, dir_b), (), ())
 
         with self.assertRaisesRegex(ConflictError, "both a file and a directory"):
-            _validate_path_collisions((file_a,), (PlannedDirectory(Path("source"), Path("target.txt")),), (), ())
+            _validate_path_collisions(
+                (file_a,), (PlannedDirectory(Path("source"), Path("target.txt")),), (), ()
+            )
 
         with self.assertRaisesRegex(ConflictError, "passthrough directory"):
             _validate_path_collisions((file_a,), (), (), (Path("target.txt"),))
 
         with self.assertRaisesRegex(ConflictError, "passthrough file"):
-            _validate_path_collisions((), (PlannedDirectory(Path("source"), Path("target.txt")),), (Path("target.txt"),), ())
+            _validate_path_collisions(
+                (),
+                (PlannedDirectory(Path("source"), Path("target.txt")),),
+                (Path("target.txt"),),
+                (),
+            )
 
         with self.assertRaisesRegex(ConflictError, "passthrough directory"):
-            _validate_path_collisions((), (PlannedDirectory(Path("source"), Path("target")),), (), (Path("target"),))
+            _validate_path_collisions(
+                (), (PlannedDirectory(Path("source"), Path("target")),), (), (Path("target"),)
+            )
 
         with self.assertRaisesRegex(ConflictError, "Passthrough file target collision"):
-            _validate_path_collisions((), (PlannedDirectory(Path("alpha"), Path("omega")),), (Path("alpha/file.bin"), Path("omega/file.bin")), ())
+            _validate_path_collisions(
+                (),
+                (PlannedDirectory(Path("alpha"), Path("omega")),),
+                (Path("alpha/file.bin"), Path("omega/file.bin")),
+                (),
+            )
 
 
 def _empty_ignore_rules() -> IgnoreRules:
@@ -497,7 +543,7 @@ def _single_file_plan(root: Path) -> PlanResult:
     )
 
 
-def _single_file_manifest(root: Path) -> dict[str, object]:
+def _single_file_manifest(root: Path) -> dict[str, Any]:
     return {
         "format": "leximask/state/v1",
         "ignore_file_digest": None,

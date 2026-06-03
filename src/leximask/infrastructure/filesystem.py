@@ -5,9 +5,9 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 from leximask.errors import ValidationError
 from leximask.infrastructure.ignore_rules import IGNORE_FILE_NAME, IgnoreRules
@@ -124,8 +124,7 @@ def discover_supported_files(
         rendered = ", ".join(str(path) for path in unsupported[:10])
         suffix = "" if len(unsupported) <= 10 else f" and {len(unsupported) - 10} more"
         raise ValidationError(
-            "Unsupported files were found outside ignored directories: "
-            f"{rendered}{suffix}"
+            f"Unsupported files were found outside ignored directories: {rendered}{suffix}"
         )
 
     return tuple(discovered)
@@ -327,9 +326,7 @@ def write_text_file(path: Path, content: str) -> None:
 
 def create_staging_directory(root_directory: Path, prefix: str) -> Path:
     parent = root_directory.parent
-    staging_path = Path(
-        tempfile.mkdtemp(prefix=f".leximask-{prefix}-", dir=str(parent))
-    )
+    staging_path = Path(tempfile.mkdtemp(prefix=f".leximask-{prefix}-", dir=str(parent)))
     return staging_path
 
 

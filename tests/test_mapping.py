@@ -4,10 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests import _path_setup  # noqa: F401
-
 from leximask.domain.mapping import load_mapping_rules
 from leximask.errors import ValidationError
+from tests import _path_setup  # noqa: F401
 
 
 class MappingValidationTests(unittest.TestCase):

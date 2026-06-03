@@ -1,14 +1,15 @@
 from __future__ import annotations
 
+import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tests import _path_setup  # noqa: F401
-
 from leximask.devtools import runtime_project, test_runner
+from tests import _path_setup  # noqa: F401
 
 
 def _resolved(path: Path) -> Path:
@@ -124,7 +125,9 @@ class TestRunnerTests(unittest.TestCase):
             second_call = mocked_run.call_args_list[1]
             self.assertEqual(first_call.kwargs["cwd"], _resolved(project_root))
             self.assertEqual(second_call.kwargs["cwd"], _resolved(project_root))
-            self.assertEqual(first_call.args[0][-2:], [str(_resolved(project_root / "tests")), "-v"])
+            self.assertEqual(
+                first_call.args[0][-2:], [str(_resolved(project_root / "tests")), "-v"]
+            )
             self.assertEqual(
                 second_call.args[0][-2:],
                 [str(_resolved(project_root / "runtime" / "tests")), "-v"],
@@ -204,10 +207,10 @@ class RuntimeProjectTests(unittest.TestCase):
                     "/tmp/mapping.csv",
                 )
 
-            self.assertEqual(command[:3], [runtime_project.sys.executable, "-m", "leximask.cli"])
+            self.assertEqual(command[:3], [sys.executable, "-m", "leximask.cli"])
             self.assertEqual(
                 environment["PYTHONPATH"],
-                f"{_resolved(project_root / 'src')}{runtime_project.os.pathsep}/existing",
+                f"{_resolved(project_root / 'src')}{os.pathsep}/existing",
             )
 
     def test_build_leximask_environment_sets_pythonpath_when_missing(self) -> None:
@@ -224,7 +227,7 @@ class RuntimeProjectTests(unittest.TestCase):
         virtualenv_directory = Path("/tmp/example-venv")
         expected = (
             virtualenv_directory / "Scripts" / "python.exe"
-            if runtime_project.os.name == "nt"
+            if os.name == "nt"
             else virtualenv_directory / "bin" / "python"
         )
         self.assertEqual(runtime_project.virtualenv_python_path(virtualenv_directory), expected)
@@ -350,7 +353,7 @@ class RuntimeProjectTests(unittest.TestCase):
                 cwd: Path,
                 environment: dict[str, str] | None = None,
             ) -> None:
-                self.assertEqual(command[:3], [runtime_project.sys.executable, "-m", "venv"])
+                self.assertEqual(command[:3], [sys.executable, "-m", "venv"])
                 self.assertEqual(cwd, project_root)
                 created_python.parent.mkdir(parents=True, exist_ok=True)
                 created_python.write_text("", encoding="utf-8")
@@ -360,7 +363,9 @@ class RuntimeProjectTests(unittest.TestCase):
                 side_effect=record_venv_creation,
             ) as mocked_run:
                 first_python = runtime_project.ensure_runtime_virtualenv(runtime_root, project_root)
-                second_python = runtime_project.ensure_runtime_virtualenv(runtime_root, project_root)
+                second_python = runtime_project.ensure_runtime_virtualenv(
+                    runtime_root, project_root
+                )
 
             self.assertEqual(first_python, created_python)
             self.assertEqual(second_python, created_python)
@@ -384,7 +389,7 @@ class RuntimeProjectTests(unittest.TestCase):
                 environment: dict[str, str] | None = None,
             ) -> None:
                 commands.append((command, cwd, environment))
-                if command[:3] == [runtime_project.sys.executable, "-m", "venv"]:
+                if command[:3] == [sys.executable, "-m", "venv"]:
                     runtime_project.virtualenv_python_path(
                         runtime_root / ".venvs" / "pallets-click"
                     ).parent.mkdir(
@@ -406,7 +411,9 @@ class RuntimeProjectTests(unittest.TestCase):
 
             self.assertEqual(workspace_path, runtime_root / "workspaces" / "pallets-click")
             self.assertEqual(
-                (runtime_root / "fixtures" / "pallets-click-mapping.csv").read_text(encoding="utf-8"),
+                (runtime_root / "fixtures" / "pallets-click-mapping.csv").read_text(
+                    encoding="utf-8"
+                ),
                 "source,replacement\nclick,nimbus\n",
             )
             self.assertEqual(
@@ -416,7 +423,7 @@ class RuntimeProjectTests(unittest.TestCase):
             self.assertEqual(
                 commands[0][0],
                 [
-                    runtime_project.sys.executable,
+                    sys.executable,
                     "-m",
                     "venv",
                     str(runtime_root / ".venvs" / "pallets-click"),

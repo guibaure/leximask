@@ -36,6 +36,9 @@ jobs:
       - name: Verify dependency metadata
         run: python -m pip check
 
+      - name: Run static quality gates
+        run: make static
+
       - name: Run bytecode compilation smoke
         run: python -m compileall -q src tests
 

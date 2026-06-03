@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import unittest
 
-from tests import _path_setup  # noqa: F401
-
 from leximask.domain.matcher import rewrite_text
 from leximask.domain.models import MappingRule
+from tests import _path_setup  # noqa: F401
 
 
 class MatcherTests(unittest.TestCase):

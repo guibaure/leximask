@@ -1,8 +1,10 @@
 PYTHON ?= python
 COVERAGE ?= $(if $(wildcard .venv/bin/coverage),.venv/bin/coverage,$(PYTHON) -m coverage)
+RUFF ?= $(if $(wildcard .venv/bin/ruff),.venv/bin/ruff,$(PYTHON) -m ruff)
+MYPY ?= $(if $(wildcard .venv/bin/mypy),.venv/bin/mypy,$(PYTHON) -m mypy)
 SETUPTOOLS_PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,$(PYTHON))
 
-.PHONY: test coverage compile package-smoke cli docker-build docker-smoke ci
+.PHONY: test coverage compile lint format-check typecheck static package-smoke cli docker-build docker-smoke ci
 
 test:
 	PYTHONPATH=src $(PYTHON) -m unittest discover -s tests -v
@@ -15,6 +17,17 @@ coverage:
 
 compile:
 	PYTHONPATH=src $(PYTHON) -m compileall -q src tests
+
+lint:
+	PYTHONPATH=src $(RUFF) check src tests
+
+format-check:
+	PYTHONPATH=src $(RUFF) format --check src tests
+
+typecheck:
+	PYTHONPATH=src $(MYPY)
+
+static: lint format-check typecheck
 
 package-smoke:
 	set -eu; \
@@ -60,4 +73,4 @@ docker-smoke: docker-build
 	test -f "$$tmp_dir/repo/alpha-service/alpha.txt"; \
 	grep -q 'alpha token' "$$tmp_dir/repo/alpha-service/alpha.txt"
 
-ci: compile coverage package-smoke docker-smoke
+ci: static compile coverage package-smoke docker-smoke

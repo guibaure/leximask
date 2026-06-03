@@ -8,7 +8,6 @@ from pathlib import Path, PurePosixPath
 from leximask.errors import ValidationError
 from leximask.infrastructure.digests import sha256_text
 
-
 IGNORE_FILE_NAME = ".leximaskignore"
 
 
@@ -22,9 +21,7 @@ class IgnoreRules:
 
     def matches_file(self, relative_path: Path) -> bool:
         repository_path = _to_repository_path(relative_path)
-        return repository_path in self.file_paths or self._matches_parent_directory(
-            repository_path
-        )
+        return repository_path in self.file_paths or self._matches_parent_directory(repository_path)
 
     def matches_directory(self, relative_path: Path) -> bool:
         repository_path = _to_repository_path(relative_path)
@@ -70,9 +67,7 @@ def load_ignore_rules(root_directory: Path) -> IgnoreRules:
             )
         rule_path = PurePosixPath(normalised_text)
         if normalised_text in {"", "."} or any(part == ".." for part in rule_path.parts):
-            raise ValidationError(
-                f"{IGNORE_FILE_NAME}:{line_number}: ignore path is invalid"
-            )
+            raise ValidationError(f"{IGNORE_FILE_NAME}:{line_number}: ignore path is invalid")
 
         if is_directory:
             directory_paths.add(rule_path)

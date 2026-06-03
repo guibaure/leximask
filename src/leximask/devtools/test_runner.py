@@ -3,8 +3,8 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 
 def resolve_path(base_directory: Path, path_value: str) -> Path:
