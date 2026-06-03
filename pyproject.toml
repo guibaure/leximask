@@ -24,8 +24,10 @@ leximask = "leximask.cli:main"
 
 [project.optional-dependencies]
 dev = [
+    "bandit[toml]>=1.8.0",
     "coverage[toml]>=7.13.5",
     "mypy>=1.15.0",
+    "pip-audit>=2.7.0",
     "ruff>=0.11.0",
 ]
 
@@ -37,8 +39,10 @@ where = ["src"]
 
 [dependency-groups]
 dev = [
+    "bandit[toml]>=1.8.0",
     "coverage[toml]>=7.13.5",
     "mypy>=1.15.0",
+    "pip-audit>=2.7.0",
     "ruff>=0.11.0",
 ]
 
@@ -75,6 +79,11 @@ files = ["src/leximask", "tests"]
 [[tool.mypy.overrides]]
 module = ["tests.*"]
 disallow_untyped_defs = false
+
+[tool.bandit]
+targets = ["src/leximask"]
+exclude_dirs = ["tests", "runtime"]
+skips = []
 
 [tool.coverage.run]
 branch = true

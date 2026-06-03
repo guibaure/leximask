@@ -264,7 +264,7 @@ Release blockers:
 | Packaging | Present | Wheel build and install smoke | `pip wheel`, `venv` | Non-installable release artefact |
 | CI workflow | Present | Linux, Windows, Docker, package smoke | GitHub Actions | Missing quality evidence |
 | Observability | Partial | Logs, operator diagnostics, runbooks | documentation, future tests | Unactionable failure reports |
-| Security controls | Minimal | Dependency, secret, container, supply-chain scanning | roadmap tools | High-severity unresolved findings |
+| Security controls | Present | Dependency, secret, SAST, container, and SBOM scanning | Bandit, pip-audit, Gitleaks, CodeQL, Trivy, Syft | High-severity unresolved findings |
 | Performance | Minimal | Corpus benchmark, memory, large-tree timing | roadmap benchmarks | SLA or cost breach |
 | Recovery | Present | Apply/reverse rollback drills and operator runbook | integration tests, `docs/recovery-runbook.md` | No safe operator recovery path |
 | API/UI/DB/Auth/Jobs | Not present | Mark as not applicable until introduced | design review | Hidden scope expansion without controls |
@@ -279,20 +279,21 @@ Release blockers:
 - `pip check`: dependency metadata consistency;
 - `venv` plus `pip wheel`: installed-package validation;
 - Docker CLI: image and bind-mounted runtime validation;
-- GitHub Actions: cross-platform CI execution.
+- `ruff` for linting and import/style correctness;
+- `mypy` for stronger type checking;
+- `bandit` for Python SAST;
+- `pip-audit` for dependency vulnerability scanning;
+- Gitleaks for secret detection;
+- Trivy for container vulnerability scanning;
+- Syft through `anchore/sbom-action` for SBOM generation;
+- GitHub CodeQL for code-scanning coverage;
+- GitHub Actions: cross-platform CI and security workflow execution.
 
 ### Recommended next-stage tools
 
-These are not yet introduced into the repository and should be added deliberately in separate branches:
+These are not yet introduced into the repository and should be added deliberately
+in separate branches:
 
-- `ruff` for linting and import/style correctness;
-- `mypy` or `pyright` for stronger type checking;
-- `bandit` for Python SAST;
-- `pip-audit` for dependency vulnerability scanning;
-- `gitleaks` or equivalent for secret detection;
-- `trivy` or `grype` for container and filesystem vulnerability scanning;
-- `syft` for SBOM generation;
-- GitHub CodeQL for code-scanning coverage;
 - `hyperfine` or custom benchmark harnesses for repeatable performance testing.
 
 Tool-adoption success criteria:
@@ -325,8 +326,8 @@ Why it matters:
 How to implement:
 
 - keep Docker smoke in CI;
-- extend later with image scanning and digest pinning review;
-- pin base image by digest once release governance is tighter.
+- keep Trivy image scanning in the security workflow;
+- pin base image by digest only after defining a refresh policy.
 
 Success criteria:
 
@@ -337,7 +338,7 @@ Release blockers:
 
 - Docker workflow drift from documentation;
 - image build or runtime failure;
-- critical image scan findings once scanning is enabled.
+- critical image scan findings without a documented exception.
 
 ## 9. CI/CD Quality Gates
 
@@ -345,20 +346,23 @@ Release blockers:
 
 - dependency metadata consistency via `pip check`;
 - bytecode compilation via `compileall`;
+- Ruff lint and format checks;
+- mypy static typing;
+- Bandit Python SAST;
+- pip-audit dependency vulnerability scan;
 - full unit and integration suite;
 - 100% branch coverage gate;
 - installed-package smoke on Linux;
 - Docker smoke workflow;
+- Gitleaks secret scan;
+- CodeQL Python analysis;
+- Trivy container vulnerability scan;
+- SBOM generation;
 - Linux and Windows matrix execution.
 
 ### Recommended next gates
 
-- lint;
-- static typing;
-- dependency vulnerability scan;
-- secret scan;
-- container vulnerability scan;
-- signed release artefacts and SBOM publication;
+- signed release artefacts;
 - release-candidate dry run from a clean checkout.
 
 Success criteria:
@@ -394,8 +398,9 @@ Why it matters:
 How to implement:
 
 - keep fail-fast path validation;
-- add SAST, dependency scanning, and secret scanning in later branches;
-- introduce a security-review section in every PR.
+- run Bandit and pip-audit locally through `make security`;
+- run Gitleaks, CodeQL, Trivy, and SBOM generation in CI;
+- keep the security-review section in every PR.
 
 Success criteria:
 
@@ -524,15 +529,14 @@ LexiMask is release-ready only if:
 - branch coverage gate passes;
 - destructive-operation failure paths remain covered;
 - metadata portability contract is enforced;
-- README and strategy documentation match actual behaviour;
-- PR evidence includes validation, risk, rollback, and security notes.
+- README, strategy, and security-scanning documentation match actual behaviour;
+- PR evidence includes validation, risk, rollback, metadata, and security notes.
 
 For higher-trust enterprise adoption, add:
 
-- lint and static typing gates;
-- dependency, secret, and image scanning;
-- signed artefacts and SBOM generation;
-- benchmark baselines and recovery runbooks.
+- signed artefacts;
+- periodic base-image refresh evidence;
+- large-scale benchmark baselines.
 
 ## 16. Risks, Blind Spots, and Mitigations
 
@@ -543,7 +547,7 @@ For higher-trust enterprise adoption, add:
 | Partial filesystem replacement | happy-path tests hide rollback breakage | keep failure-injection tests around rename boundaries |
 | Unsupported-file surprises | users assume “text-like” means universally supported | document supported formats and require explicit ignore rules |
 | Docker documentation drift | `--help` passing does not prove mounted workflows | test documented bind-mounted commands in CI |
-| Supply-chain blind spots | no runtime dependencies can create false confidence | add dependency and image scanning in later phases |
+| Supply-chain blind spots | no runtime dependencies can create false confidence | enforce dependency, secret, SAST, image, and SBOM scans |
 | Weak recovery posture | reverse exists, but operator recovery may still be unclear | add runbook and pre-run backup guidance |
 | Hidden scope expansion | future API or database additions may inherit no controls | mark non-present surfaces as not applicable until introduced |
 
@@ -557,22 +561,25 @@ For higher-trust enterprise adoption, add:
 - installed-package smoke;
 - compile-time smoke;
 - PR evidence template;
-- repository-specific quality strategy document.
+- repository-specific quality strategy document;
 - recovery runbook;
-- metadata-sensitivity guide.
+- metadata-sensitivity guide;
 - Ruff lint and format checks;
-- mypy static typing gate.
+- mypy static typing gate;
+- Bandit Python SAST;
+- pip-audit dependency audit;
+- Gitleaks secret scanning;
+- CodeQL Python analysis;
+- Trivy container scanning;
+- CI SBOM generation.
 
 ### Phase 2: next dedicated branches
 
-- dependency and secret scanning branch;
-- container scanning and SBOM branch;
-- benchmark harness and scale-baseline branch;
+- benchmark harness and scale-baseline branch.
 
 ### Phase 3: governance maturity
 
 - signed releases;
-- controlled exception process for vulnerabilities;
 - periodic base-image refresh policy;
 - formal release checklist and release-candidate promotion workflow.
 

@@ -30,6 +30,8 @@ Operational complexity introduced:
 - [ ] `make test`
 - [ ] `make coverage`
 - [ ] `make compile`
+- [ ] `make static`
+- [ ] `make security`
 - [ ] `make package-smoke`
 - [ ] `make docker-smoke`
 - [ ] Additional manual validation is described below
@@ -43,6 +45,11 @@ New dependency introduced:
 Secret-handling impact:
 
 Path-handling or filesystem-safety impact:
+
+- [ ] Dependency vulnerability impact reviewed
+- [ ] Secret-scanning impact reviewed
+- [ ] SAST impact reviewed
+- [ ] Container scan and SBOM impact reviewed where Docker or packaging changes
 
 ## Rollback and Recovery
 

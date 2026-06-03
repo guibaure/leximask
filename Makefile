@@ -2,9 +2,11 @@ PYTHON ?= python
 COVERAGE ?= $(if $(wildcard .venv/bin/coverage),.venv/bin/coverage,$(PYTHON) -m coverage)
 RUFF ?= $(if $(wildcard .venv/bin/ruff),.venv/bin/ruff,$(PYTHON) -m ruff)
 MYPY ?= $(if $(wildcard .venv/bin/mypy),.venv/bin/mypy,$(PYTHON) -m mypy)
+BANDIT ?= $(if $(wildcard .venv/bin/bandit),.venv/bin/bandit,$(PYTHON) -m bandit)
+PIP_AUDIT ?= $(if $(wildcard .venv/bin/pip-audit),.venv/bin/pip-audit,$(PYTHON) -m pip_audit)
 SETUPTOOLS_PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,$(PYTHON))
 
-.PHONY: test coverage compile lint format-check typecheck static package-smoke cli docker-build docker-smoke ci
+.PHONY: test coverage compile lint format-check typecheck static security-sast security-deps security container-scan package-smoke cli docker-build docker-smoke ci
 
 test:
 	PYTHONPATH=src $(PYTHON) -m unittest discover -s tests -v
@@ -28,6 +30,23 @@ typecheck:
 	PYTHONPATH=src $(MYPY)
 
 static: lint format-check typecheck
+
+security-sast:
+	PYTHONPATH=src $(BANDIT) -c pyproject.toml -r src/leximask
+
+security-deps:
+	set -eu; \
+	tmp_dir="$$(mktemp -d /tmp/leximask-security-audit.XXXXXX)"; \
+	trap 'rm -rf "$$tmp_dir"' EXIT; \
+	$(PYTHON) -m venv "$$tmp_dir/audit-venv"; \
+	PIP_CACHE_DIR="$$tmp_dir/pip-cache" PIP_DISABLE_PIP_VERSION_CHECK=1 "$$tmp_dir/audit-venv/bin/python" -m pip install --upgrade pip setuptools wheel >/dev/null; \
+	PIP_CACHE_DIR="$$tmp_dir/pip-cache" PIP_DISABLE_PIP_VERSION_CHECK=1 "$$tmp_dir/audit-venv/bin/python" -m pip install -e ".[dev]" --no-build-isolation >/dev/null; \
+	XDG_CACHE_HOME="$$tmp_dir/xdg-cache" PIP_CACHE_DIR="$$tmp_dir/pip-cache" PIP_DISABLE_PIP_VERSION_CHECK=1 "$$tmp_dir/audit-venv/bin/python" -m pip_audit
+
+security: security-sast security-deps
+
+container-scan:
+	trivy image --severity HIGH,CRITICAL --exit-code 1 leximask:local
 
 package-smoke:
 	set -eu; \
@@ -73,4 +92,4 @@ docker-smoke: docker-build
 	test -f "$$tmp_dir/repo/alpha-service/alpha.txt"; \
 	grep -q 'alpha token' "$$tmp_dir/repo/alpha-service/alpha.txt"
 
-ci: static compile coverage package-smoke docker-smoke
+ci: static security compile coverage package-smoke docker-smoke

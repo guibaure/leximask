@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import argparse
-import subprocess
+import subprocess  # nosec B404
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -39,6 +39,8 @@ def run_test_suites(
 ) -> int:
     resolved_project_root = project_root.resolve()
     for test_directory in iter_test_directories(resolved_project_root, runtime_test_dir):
+        # The command is constructed as an explicit argv list with no shell
+        # expansion, and the test directories are validated local paths.
         completed_process = subprocess.run(
             [
                 python_executable,
@@ -50,7 +52,7 @@ def run_test_suites(
                 "-v",
             ],
             cwd=resolved_project_root,
-        )
+        )  # nosec B603
         if completed_process.returncode != 0:
             return completed_process.returncode
     return 0

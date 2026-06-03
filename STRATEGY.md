@@ -89,13 +89,18 @@ Completed core work:
 - recovery runbook;
 - metadata-sensitivity guide;
 - Ruff lint and format checks;
-- mypy static typing gate.
+- mypy static typing gate;
+- Bandit Python SAST;
+- pip-audit dependency audit;
+- Gitleaks secret scanning;
+- CodeQL Python analysis;
+- Trivy container scanning;
+- CI SBOM generation.
 
 ## 6. Active workstreams
 
 Active hardening workstreams:
 
-- security scanning for dependencies, secrets, Python SAST, containers, and SBOM;
 - performance baseline documentation and benchmark tooling;
 - final cross-document and CI consistency pass.
 
@@ -106,14 +111,10 @@ when its work lands.
 
 Remaining maturity gaps:
 
-- dependency audit;
-- secret scanning;
-- Python SAST;
-- container vulnerability scanning;
-- SBOM generation;
 - repeatable performance benchmark harness;
 - measured performance baselines;
-- release-blocking security policy.
+- signed release artefacts;
+- periodic base-image refresh evidence.
 
 ## 8. Strategic risks
 
@@ -192,19 +193,16 @@ Current quality posture:
 - branch coverage is enforced;
 - package smoke tests exist;
 - Docker smoke tests exist;
-- CI validates Linux and Windows paths.
+- static gates exist;
+- local Python security checks exist;
+- CI validates Linux and Windows paths;
+- CI runs dependency, secret, SAST, container, and SBOM security workflows.
 
 Missing quality posture:
 
-- static linting;
-- static typing;
-- dependency vulnerability scanning;
-- secret scanning;
-- SAST;
-- container scanning;
-- SBOM artefacts;
 - benchmark smoke and baseline evidence;
-- operator recovery documentation.
+- signed release evidence;
+- base-image refresh evidence.
 
 New gates must complement existing behavioural tests rather than replace them.
 
@@ -217,15 +215,16 @@ New gates must complement existing behavioural tests rather than replace them.
 - What is the release policy for sidecar/state format changes?
 - Should large-scale benchmark results be required for every release or only for
   release candidates?
-- What severity threshold should require a formal security exception?
+- Should high-severity findings always block release, or should some classes use
+  a documented time-bound exception process?
 
 ## 13. Recommended next steps
 
 1. Add and maintain this strategy memo.
 2. Add Ruff and mypy gates locally and in CI.
-3. Add dependency, secret, SAST, container, and SBOM security workflows.
-4. Add benchmark tooling and baseline documentation.
-5. Align README, PR template, quality strategy, Makefile, and CI entrypoints.
+3. Add benchmark tooling and baseline documentation.
+4. Align README, PR template, quality strategy, Makefile, and CI entrypoints.
+5. Define signed release and base-image refresh processes.
 
 ## 14. Change log
 
@@ -234,3 +233,4 @@ New gates must complement existing behavioural tests rather than replace them.
 | 2026-06-03 | `chore/strategy/project/governance-memo` | Added the root strategy memo with project intent, trajectory, current state, risks, hardening gaps, and next workstreams. |
 | 2026-06-03 | `docs/operations/recovery/metadata-sensitivity` | Added operator recovery and metadata-sensitivity guidance, README links, PR review checks, and quality-strategy references. |
 | 2026-06-03 | `chore/quality/static-gates/ruff-mypy` | Added Ruff and mypy as local and CI static quality gates. |
+| 2026-06-03 | `chore/security/scans/supply-chain-ci` | Added local and CI security scans for Python SAST, dependency audit, secrets, CodeQL, container vulnerabilities, and SBOM generation. |

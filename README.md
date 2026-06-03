@@ -28,7 +28,7 @@ This architecture prioritises explicitness and systemic reversibility over aggre
 
 ## Governance and Quality Strategy
 
-LexiMask's evolving product strategy, roadmap, and risk register are documented in `STRATEGY.md`. Detailed repository-specific quality strategies, including CI/CD integration and release gating, are documented in `docs/quality-strategy.md`.
+LexiMask's evolving product strategy, roadmap, and risk register are documented in `STRATEGY.md`. Detailed repository-specific quality strategies, including CI/CD integration and release gating, are documented in `docs/quality-strategy.md`. Security scanning procedures and release-blocking security policies are documented in `docs/security-scanning.md`.
 
 ## Operational Guidelines
 
@@ -192,6 +192,10 @@ make coverage
 make compile
 make package-smoke
 
+# Execute static analysis and local Python security checks
+make static
+make security
+
 # Execute local CI parity checks
 make ci
 
@@ -199,4 +203,4 @@ make ci
 make cli
 ```
 
-Comprehensive continuous integration is enforced via GitHub Actions (`.github/workflows/ci.yml`), verifying dependency integrity, bytecode compilation, exhaustive branch coverage, installed-package execution, and cross-platform Docker runtime compliance.
+Comprehensive continuous integration is enforced via GitHub Actions (`.github/workflows/ci.yml`), verifying dependency integrity, static analysis, bytecode compilation, exhaustive branch coverage, installed-package execution, and cross-platform Docker runtime compliance. Security scanning is enforced via `.github/workflows/security.yml`.
