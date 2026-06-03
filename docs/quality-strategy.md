@@ -263,10 +263,10 @@ Release blockers:
 | Docker image | Present | Build and real workflow smoke | Docker, CI | Broken documented runtime path |
 | Packaging | Present | Wheel build and install smoke | `pip wheel`, `venv` | Non-installable release artefact |
 | CI workflow | Present | Linux, Windows, Docker, package smoke | GitHub Actions | Missing quality evidence |
-| Observability | Minimal | Logs, operator diagnostics, runbooks | documentation, future tests | Unactionable failure reports |
+| Observability | Partial | Logs, operator diagnostics, runbooks | documentation, future tests | Unactionable failure reports |
 | Security controls | Minimal | Dependency, secret, container, supply-chain scanning | roadmap tools | High-severity unresolved findings |
 | Performance | Minimal | Corpus benchmark, memory, large-tree timing | roadmap benchmarks | SLA or cost breach |
-| Recovery | Partial | Apply/reverse rollback drills | integration tests, runbooks | No safe operator recovery path |
+| Recovery | Present | Apply/reverse rollback drills and operator runbook | integration tests, `docs/recovery-runbook.md` | No safe operator recovery path |
 | API/UI/DB/Auth/Jobs | Not present | Mark as not applicable until introduced | design review | Hidden scope expansion without controls |
 
 ## 7. Recommended Tools and Frameworks
@@ -453,7 +453,7 @@ Why it matters:
 How to implement:
 
 - maintain failure-injection tests around staging and rename operations;
-- document a recovery runbook;
+- maintain `docs/recovery-runbook.md`;
 - require pre-production dry runs on disposable copies before high-value usage.
 
 Success criteria:
@@ -497,10 +497,12 @@ Required documentation set:
 - user README for normal operation;
 - mapping-format contract;
 - metadata-format contract;
+- metadata-sensitivity guidance;
 - Docker usage instructions;
 - quality strategy and acceptance criteria;
+- recovery runbook;
 - PR template with validation and rollback evidence;
-- future recovery runbook and benchmark baseline once introduced.
+- future benchmark baseline once introduced.
 
 Success criteria:
 
@@ -556,6 +558,8 @@ For higher-trust enterprise adoption, add:
 - compile-time smoke;
 - PR evidence template;
 - repository-specific quality strategy document.
+- recovery runbook;
+- metadata-sensitivity guide.
 
 ### Phase 2: next dedicated branches
 
@@ -563,7 +567,6 @@ For higher-trust enterprise adoption, add:
 - dependency and secret scanning branch;
 - container scanning and SBOM branch;
 - benchmark harness and scale-baseline branch;
-- recovery runbook and operational drill branch.
 
 ### Phase 3: governance maturity
 

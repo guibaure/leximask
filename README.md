@@ -78,6 +78,14 @@ LexiMask persists operational state and sidecar metadata within a `.leximask/` d
 * The `apply` phase consumes the saved plan artefact (`plan.json`) strictly; it does not recompute from the mapping file.
 * The `reverse` phase verifies transformed file digests and sidecar consistency prior to initiating any restoration.
 
+### Metadata Sensitivity
+
+LexiMask metadata is operationally sensitive. Do not commit, publish, or share `.leximask/` artefacts unless intentionally sharing the reversible transformation state. See `docs/metadata-sensitivity.md`.
+
+### Recovery Guidance
+
+For interrupted operations, metadata drift, missing sidecars, or digest mismatch scenarios, see `docs/recovery-runbook.md`.
+
 ### Passthrough Controls (`.leximaskignore`)
 
 The `.leximaskignore` file, placed at the repository root, defines strict passthrough rules for artefacts that must remain unmodified. This file is preserved unchanged across `apply` and `reverse` workflows.

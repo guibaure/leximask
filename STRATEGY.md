@@ -84,14 +84,15 @@ Completed core work:
 - atomic staging and directory replacement;
 - installed-package smoke validation;
 - Docker bind-mounted smoke validation;
-- quality strategy documentation.
+- quality strategy documentation;
+- project strategy memo;
+- recovery runbook;
+- metadata-sensitivity guide.
 
 ## 6. Active workstreams
 
 Active hardening workstreams:
 
-- project strategy and governance memo;
-- recovery runbook and metadata-sensitivity documentation;
 - static gates with Ruff and mypy;
 - security scanning for dependencies, secrets, Python SAST, containers, and SBOM;
 - performance baseline documentation and benchmark tooling;
@@ -104,15 +105,12 @@ when its work lands.
 
 Remaining maturity gaps:
 
-- strategic memo governance;
 - static linting and typing gates;
 - dependency audit;
 - secret scanning;
 - Python SAST;
 - container vulnerability scanning;
 - SBOM generation;
-- recovery runbook;
-- metadata-sensitivity policy;
 - repeatable performance benchmark harness;
 - measured performance baselines;
 - release-blocking security policy.
@@ -224,14 +222,14 @@ New gates must complement existing behavioural tests rather than replace them.
 ## 13. Recommended next steps
 
 1. Add and maintain this strategy memo.
-2. Add recovery and metadata-sensitivity documentation.
-3. Add Ruff and mypy gates locally and in CI.
-4. Add dependency, secret, SAST, container, and SBOM security workflows.
-5. Add benchmark tooling and baseline documentation.
-6. Align README, PR template, quality strategy, Makefile, and CI entrypoints.
+2. Add Ruff and mypy gates locally and in CI.
+3. Add dependency, secret, SAST, container, and SBOM security workflows.
+4. Add benchmark tooling and baseline documentation.
+5. Align README, PR template, quality strategy, Makefile, and CI entrypoints.
 
 ## 14. Change log
 
 | Date | Branch | Change |
 | --- | --- | --- |
 | 2026-06-03 | `chore/strategy/project/governance-memo` | Added the root strategy memo with project intent, trajectory, current state, risks, hardening gaps, and next workstreams. |
+| 2026-06-03 | `docs/operations/recovery/metadata-sensitivity` | Added operator recovery and metadata-sensitivity guidance, README links, PR review checks, and quality-strategy references. |

@@ -21,6 +21,10 @@ Cross-platform risk:
 
 Operational complexity introduced:
 
+- [ ] Metadata-sensitivity impact reviewed
+- [ ] Recovery/runbook impact reviewed
+- [ ] `.leximask/` artefacts are not committed
+
 ## Validation
 
 - [ ] `make test`
