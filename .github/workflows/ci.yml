@@ -5,6 +5,9 @@ on:
     branches:
       - main
       - 'feat/**'
+      - 'fix/**'
+      - 'chore/**'
+      - 'docs/**'
       - 'test/**'
   pull_request:
 
@@ -40,7 +43,7 @@ jobs:
         run: make static
 
       - name: Run bytecode compilation smoke
-        run: python -m compileall -q src tests
+        run: make compile
 
       - name: Run coverage gate
         if: runner.os != 'Windows'

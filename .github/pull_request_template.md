@@ -32,6 +32,7 @@ Operational complexity introduced:
 - [ ] `make compile`
 - [ ] `make static`
 - [ ] `make security`
+- [ ] `make benchmark-smoke`
 - [ ] `make package-smoke`
 - [ ] `make docker-smoke`
 - [ ] Additional manual validation is described below

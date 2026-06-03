@@ -8,7 +8,6 @@ import io
 import json
 import platform
 import shutil
-import subprocess
 import tempfile
 import time
 import tracemalloc
@@ -279,14 +278,45 @@ def _validate_reverse_state(repository_root: Path, generated_files: dict[Path, s
 
 
 def _detect_git_commit() -> str | None:
-    try:
-        completed_process = subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            capture_output=True,
-            check=True,
-            cwd=Path(__file__).resolve().parents[3],
-            text=True,
-        )
-    except (OSError, subprocess.CalledProcessError):
+    return _detect_git_commit_from_root(Path(__file__).resolve().parents[3])
+
+
+def _detect_git_commit_from_root(repository_root: Path) -> str | None:
+    git_directory = _resolve_git_directory(repository_root)
+    if git_directory is None:
         return None
-    return completed_process.stdout.strip() or None
+    head_path = git_directory / "HEAD"
+    if not head_path.is_file():
+        return None
+    head_value = head_path.read_text(encoding="utf-8").strip()
+    if not head_value:
+        return None
+    if not head_value.startswith("ref: "):
+        return head_value[:7] or None
+    reference_name = head_value.removeprefix("ref: ").strip()
+    reference_path = git_directory / Path(reference_name)
+    if reference_path.is_file():
+        reference_value = reference_path.read_text(encoding="utf-8").strip()
+        return reference_value[:7] or None
+    packed_refs_path = git_directory / "packed-refs"
+    if not packed_refs_path.is_file():
+        return None
+    for packed_ref in packed_refs_path.read_text(encoding="utf-8").splitlines():
+        if not packed_ref or packed_ref.startswith(("#", "^")):
+            continue
+        commit_hash, _, packed_reference_name = packed_ref.partition(" ")
+        if packed_reference_name == reference_name:
+            return commit_hash[:7] or None
+    return None
+
+
+def _resolve_git_directory(repository_root: Path) -> Path | None:
+    git_entry = repository_root / ".git"
+    if git_entry.is_dir():
+        return git_entry
+    if not git_entry.is_file():
+        return None
+    git_pointer = git_entry.read_text(encoding="utf-8").strip()
+    if not git_pointer.startswith("gitdir: "):
+        return None
+    return (repository_root / git_pointer.removeprefix("gitdir: ").strip()).resolve()

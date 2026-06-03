@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -97,21 +96,59 @@ class BenchmarkToolTests(unittest.TestCase):
                     {Path("alpha.txt"): "alpha\n"},
                 )
 
-    def test_detect_git_commit_handles_failures_and_empty_output(self) -> None:
-        with patch(
-            "leximask.devtools.benchmark_tool.subprocess.run",
-            side_effect=OSError("missing git"),
-        ):
-            self.assertIsNone(benchmark_tool._detect_git_commit())
+    def test_detect_git_commit_reads_git_metadata_variants(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            repository_root = Path(temporary_directory)
 
-        with patch(
-            "leximask.devtools.benchmark_tool.subprocess.run",
-            side_effect=subprocess.CalledProcessError(1, ["git"]),
-        ):
-            self.assertIsNone(benchmark_tool._detect_git_commit())
+            self.assertIsNone(benchmark_tool._resolve_git_directory(repository_root))
+            self.assertIsNone(benchmark_tool._detect_git_commit_from_root(repository_root))
 
-        with patch(
-            "leximask.devtools.benchmark_tool.subprocess.run",
-            return_value=subprocess.CompletedProcess(args=["git"], returncode=0, stdout=""),
-        ):
-            self.assertIsNone(benchmark_tool._detect_git_commit())
+            git_pointer = repository_root / ".git"
+            git_pointer.write_text("not-a-git-pointer\n", encoding="utf-8")
+            self.assertIsNone(benchmark_tool._resolve_git_directory(repository_root))
+            git_pointer.unlink()
+
+            git_directory = repository_root / ".git"
+            git_directory.mkdir()
+            self.assertIsNone(benchmark_tool._detect_git_commit_from_root(repository_root))
+
+            (git_directory / "HEAD").write_text("\n", encoding="utf-8")
+            self.assertIsNone(benchmark_tool._detect_git_commit_from_root(repository_root))
+
+            (git_directory / "HEAD").write_text("0123456789abcdef\n", encoding="utf-8")
+            self.assertEqual(
+                benchmark_tool._detect_git_commit_from_root(repository_root),
+                "0123456",
+            )
+
+            refs_directory = git_directory / "refs" / "heads"
+            refs_directory.mkdir(parents=True, exist_ok=True)
+            (git_directory / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+            (refs_directory / "main").write_text("fedcba9876543210\n", encoding="utf-8")
+            self.assertEqual(
+                benchmark_tool._detect_git_commit_from_root(repository_root),
+                "fedcba9",
+            )
+            (refs_directory / "main").unlink()
+            self.assertIsNone(benchmark_tool._detect_git_commit_from_root(repository_root))
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            repository_root = Path(temporary_directory)
+            actual_git_directory = repository_root / "actual-git"
+            actual_git_directory.mkdir()
+            (repository_root / ".git").write_text("gitdir: actual-git\n", encoding="utf-8")
+            (actual_git_directory / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+            (actual_git_directory / "packed-refs").write_text(
+                "# pack-refs\nabc1234567890 refs/heads/main\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                benchmark_tool._detect_git_commit_from_root(repository_root),
+                "abc1234",
+            )
+
+            (actual_git_directory / "packed-refs").write_text(
+                "# pack-refs\n^ignored\n9999999999999 refs/heads/other\n",
+                encoding="utf-8",
+            )
+            self.assertIsNone(benchmark_tool._detect_git_commit_from_root(repository_root))

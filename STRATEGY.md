@@ -103,7 +103,7 @@ Completed core work:
 
 Active hardening workstreams:
 
-- final cross-document and CI consistency pass.
+- none. Remaining work is follow-on governance and larger-scale validation.
 
 Each workstream should remain on a dedicated branch and should update this memo
 when its work lands.
@@ -236,3 +236,4 @@ New gates must complement existing behavioural tests rather than replace them.
 | 2026-06-03 | `chore/quality/static-gates/ruff-mypy` | Added Ruff and mypy as local and CI static quality gates. |
 | 2026-06-03 | `chore/security/scans/supply-chain-ci` | Added local and CI security scans for Python SAST, dependency audit, secrets, CodeQL, container vulnerabilities, and SBOM generation. |
 | 2026-06-03 | `chore/performance/baselines/benchmark-harness` | Added a repeatable benchmark harness, CI smoke profile, local baseline documentation, and benchmark validation targets. |
+| 2026-06-03 | `chore/ci/hardening/quality-entrypoints` | Aligned CI branch triggers, compile entrypoints, and PR validation evidence with the implemented hardening gates. |
