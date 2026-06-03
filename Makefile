@@ -6,7 +6,7 @@ BANDIT ?= $(if $(wildcard .venv/bin/bandit),.venv/bin/bandit,$(PYTHON) -m bandit
 PIP_AUDIT ?= $(if $(wildcard .venv/bin/pip-audit),.venv/bin/pip-audit,$(PYTHON) -m pip_audit)
 SETUPTOOLS_PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,$(PYTHON))
 
-.PHONY: test coverage compile lint format-check typecheck static security-sast security-deps security container-scan package-smoke cli docker-build docker-smoke ci
+.PHONY: test coverage compile lint format-check typecheck static security-sast security-deps security container-scan benchmark-smoke benchmark-small package-smoke cli docker-build docker-smoke ci
 
 test:
 	PYTHONPATH=src $(PYTHON) -m unittest discover -s tests -v
@@ -47,6 +47,12 @@ security: security-sast security-deps
 
 container-scan:
 	trivy image --severity HIGH,CRITICAL --exit-code 1 leximask:local
+
+benchmark-smoke:
+	PYTHONPATH=src $(PYTHON) tools/benchmark_leximask.py --profile tiny
+
+benchmark-small:
+	PYTHONPATH=src $(PYTHON) tools/benchmark_leximask.py --profile small
 
 package-smoke:
 	set -eu; \
@@ -92,4 +98,4 @@ docker-smoke: docker-build
 	test -f "$$tmp_dir/repo/alpha-service/alpha.txt"; \
 	grep -q 'alpha token' "$$tmp_dir/repo/alpha-service/alpha.txt"
 
-ci: static security compile coverage package-smoke docker-smoke
+ci: static security compile coverage benchmark-smoke package-smoke docker-smoke

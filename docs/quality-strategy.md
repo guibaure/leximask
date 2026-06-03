@@ -265,7 +265,7 @@ Release blockers:
 | CI workflow | Present | Linux, Windows, Docker, package smoke | GitHub Actions | Missing quality evidence |
 | Observability | Partial | Logs, operator diagnostics, runbooks | documentation, future tests | Unactionable failure reports |
 | Security controls | Present | Dependency, secret, SAST, container, and SBOM scanning | Bandit, pip-audit, Gitleaks, CodeQL, Trivy, Syft | High-severity unresolved findings |
-| Performance | Minimal | Corpus benchmark, memory, large-tree timing | roadmap benchmarks | SLA or cost breach |
+| Performance | Partial | Benchmark smoke, corpus benchmark, memory, large-tree timing | `tools/benchmark_leximask.py`, CI smoke, manual baselines | SLA or cost breach |
 | Recovery | Present | Apply/reverse rollback drills and operator runbook | integration tests, `docs/recovery-runbook.md` | No safe operator recovery path |
 | API/UI/DB/Auth/Jobs | Not present | Mark as not applicable until introduced | design review | Hidden scope expansion without controls |
 
@@ -291,10 +291,9 @@ Release blockers:
 
 ### Recommended next-stage tools
 
-These are not yet introduced into the repository and should be added deliberately
-in separate branches:
+Optional follow-on tools beyond the current harness:
 
-- `hyperfine` or custom benchmark harnesses for repeatable performance testing.
+- `hyperfine` or similar timing runners for repeated external-process baselines.
 
 Tool-adoption success criteria:
 
@@ -350,6 +349,7 @@ Release blockers:
 - mypy static typing;
 - Bandit Python SAST;
 - pip-audit dependency vulnerability scan;
+- benchmark smoke on Linux Python 3.12;
 - full unit and integration suite;
 - 100% branch coverage gate;
 - installed-package smoke on Linux;
@@ -428,17 +428,20 @@ Why it matters:
 
 How to implement:
 
-- create benchmark fixtures outside the unit suite;
+- keep the benchmark harness outside the main product package path;
+- run a tiny smoke profile in CI;
 - record baseline timings in documentation;
-- fail benchmark jobs only on sustained regression thresholds, not transient noise.
+- fail larger benchmark jobs only on sustained regression thresholds, not transient noise.
 
 Success criteria:
 
-- documented throughput and memory baselines;
-- regression threshold agreed and enforced.
+- benchmark smoke remains stable in CI;
+- documented throughput and memory baselines exist for at least one local profile;
+- regression threshold agreed and enforced for larger profiles later.
 
 Release blockers:
 
+- benchmark smoke failure;
 - severe regression against baseline;
 - inability to process the documented supported scale.
 
@@ -571,11 +574,13 @@ For higher-trust enterprise adoption, add:
 - Gitleaks secret scanning;
 - CodeQL Python analysis;
 - Trivy container scanning;
-- CI SBOM generation.
+- CI SBOM generation;
+- benchmark harness and CI smoke profile;
+- performance baseline documentation.
 
 ### Phase 2: next dedicated branches
 
-- benchmark harness and scale-baseline branch.
+- larger scale-baseline evidence branch if future profiles or thresholds require it.
 
 ### Phase 3: governance maturity
 

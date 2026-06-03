@@ -59,6 +59,10 @@ jobs:
         if: runner.os == 'Linux' && matrix.python-version == '3.12'
         run: make package-smoke
 
+      - name: Run benchmark smoke
+        if: runner.os == 'Linux' && matrix.python-version == '3.12'
+        run: make benchmark-smoke
+
   docker:
     runs-on: ubuntu-latest
 

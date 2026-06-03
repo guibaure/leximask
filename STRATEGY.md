@@ -95,13 +95,14 @@ Completed core work:
 - Gitleaks secret scanning;
 - CodeQL Python analysis;
 - Trivy container scanning;
-- CI SBOM generation.
+- CI SBOM generation;
+- benchmark harness and CI smoke profile;
+- performance baseline documentation.
 
 ## 6. Active workstreams
 
 Active hardening workstreams:
 
-- performance baseline documentation and benchmark tooling;
 - final cross-document and CI consistency pass.
 
 Each workstream should remain on a dedicated branch and should update this memo
@@ -111,8 +112,7 @@ when its work lands.
 
 Remaining maturity gaps:
 
-- repeatable performance benchmark harness;
-- measured performance baselines;
+- larger-scale performance baselines;
 - signed release artefacts;
 - periodic base-image refresh evidence.
 
@@ -195,12 +195,13 @@ Current quality posture:
 - Docker smoke tests exist;
 - static gates exist;
 - local Python security checks exist;
+- benchmark smoke exists;
 - CI validates Linux and Windows paths;
 - CI runs dependency, secret, SAST, container, and SBOM security workflows.
 
 Missing quality posture:
 
-- benchmark smoke and baseline evidence;
+- large-scale performance baseline evidence;
 - signed release evidence;
 - base-image refresh evidence.
 
@@ -222,7 +223,7 @@ New gates must complement existing behavioural tests rather than replace them.
 
 1. Add and maintain this strategy memo.
 2. Add Ruff and mypy gates locally and in CI.
-3. Add benchmark tooling and baseline documentation.
+3. Extend performance baselines beyond the tiny smoke profile.
 4. Align README, PR template, quality strategy, Makefile, and CI entrypoints.
 5. Define signed release and base-image refresh processes.
 
@@ -234,3 +235,4 @@ New gates must complement existing behavioural tests rather than replace them.
 | 2026-06-03 | `docs/operations/recovery/metadata-sensitivity` | Added operator recovery and metadata-sensitivity guidance, README links, PR review checks, and quality-strategy references. |
 | 2026-06-03 | `chore/quality/static-gates/ruff-mypy` | Added Ruff and mypy as local and CI static quality gates. |
 | 2026-06-03 | `chore/security/scans/supply-chain-ci` | Added local and CI security scans for Python SAST, dependency audit, secrets, CodeQL, container vulnerabilities, and SBOM generation. |
+| 2026-06-03 | `chore/performance/baselines/benchmark-harness` | Added a repeatable benchmark harness, CI smoke profile, local baseline documentation, and benchmark validation targets. |

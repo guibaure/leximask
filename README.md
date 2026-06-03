@@ -28,7 +28,7 @@ This architecture prioritises explicitness and systemic reversibility over aggre
 
 ## Governance and Quality Strategy
 
-LexiMask's evolving product strategy, roadmap, and risk register are documented in `STRATEGY.md`. Detailed repository-specific quality strategies, including CI/CD integration and release gating, are documented in `docs/quality-strategy.md`. Security scanning procedures and release-blocking security policies are documented in `docs/security-scanning.md`.
+LexiMask's evolving product strategy, roadmap, and risk register are documented in `STRATEGY.md`. Detailed repository-specific quality strategies, including CI/CD integration and release gating, are documented in `docs/quality-strategy.md`. Security scanning procedures and release-blocking security policies are documented in `docs/security-scanning.md`. Benchmark profiles and measured performance baselines are documented in `docs/performance-baselines.md`.
 
 ## Operational Guidelines
 
@@ -195,6 +195,10 @@ make package-smoke
 # Execute static analysis and local Python security checks
 make static
 make security
+
+# Execute benchmark smoke and local performance baselines
+make benchmark-smoke
+make benchmark-small
 
 # Execute local CI parity checks
 make ci
