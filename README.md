@@ -28,7 +28,7 @@ This architecture prioritises explicitness and systemic reversibility over aggre
 
 ## Governance and Quality Strategy
 
-LexiMask enforces rigorous testing, release, and production-readiness criteria. Detailed repository-specific quality strategies, including CI/CD integration and release gating, are documented in `docs/quality-strategy.md`.
+LexiMask's evolving product strategy, roadmap, and risk register are documented in `STRATEGY.md`. Detailed repository-specific quality strategies, including CI/CD integration and release gating, are documented in `docs/quality-strategy.md`.
 
 ## Operational Guidelines
 
